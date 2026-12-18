@@ -37,7 +37,7 @@ function kwarg_names(m::Method)
     isnothing(real_fn) && return Symbol[]
 
     kwargs = arg_names(methods(real_fn))
-    delimiter = something(findfirst(==(Symbol("")), kwargs), length(kwargs)+1)
+    delimiter = something(findfirst(in((Symbol(""), Symbol("#self#"))), kwargs), length(kwargs)+1)
 
     return kwargs[1:delimiter-1]
 end
