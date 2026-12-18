@@ -23,6 +23,10 @@ test_kw(a::Rational; c::Int=30, d::Float64=1., e::AbstractString="", f::Symbol=:
 test_kw(a::Signed, b::Signed, c...; d::Int=30, e...) = "1t_1v_1tk"
 test_kw(a::Unsigned; d::Union{Vector{<:Real},Vector{<:AbstractString}}) = "1t_1uk"
 
+# Only one method with kwargs, so `kwarg_names(methods(test_one_kw))` does not depend on method order
+test_one_kw(a) = "1_0k"
+test_one_kw(a::Int; b=10) = "1t_1k"
+
 test_opt_kw(a::Complex, b::Complex, c::Symbol = :c; d::Int=30, e::Float64=1., f::AbstractString="", g::Symbol=:a, h::Bool=false) = "2t_1o_5k"
 
 test_ta_kw(; a::Vector{<:Real}=[1, 2, 3], b::Tuple{<:Real, <:T, V}=(1.0, -2, "Foo")) where { T <: Integer, V <: AbstractString} = "0vp_2ta_2kw"
@@ -73,7 +77,7 @@ end
     @test kwarg_names(methods(test_nokw)) == Symbol[]
 
     @test kwarg_names(methods(test_kw, (Symbol,)).ms[1]) == Symbol[:c, :d, :e, :f, :g, :h]
-    @test kwarg_names(methods(test_kw)) == Symbol[:b]
+    @test kwarg_names(methods(test_one_kw)) == Symbol[:b]
 
     @test kwarg_names(methods(test_kw, (Symbol,))) == Symbol[:c, :d, :e, :f, :g, :h]
     @test kwarg_names(methods(test_kw, (Rational,))) == Symbol[:c, :d, :e, :f, :g, :h, :i, :j]
