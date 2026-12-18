@@ -3,6 +3,8 @@ Inspect the names and types of positional and keyword arguments to a method
 """
 module MethodInspector
 
+# Hello world
+
 export
     kwarg_types,
     kwarg_names,
