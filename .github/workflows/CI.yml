@@ -37,7 +37,7 @@ jobs:
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
       - uses: julia-actions/julia-uploadcoveralls@v1
-        if: matrix.version == 'lts' && matrix.os == 'ubuntu-latest'
+        if: matrix.version == 'lts' && matrix.os == 'ubuntu-latest' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           COVERALLS_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
       - name: Purge camo images from README
