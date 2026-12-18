@@ -28,14 +28,20 @@ jobs:
             experimental: true
             arch: x64
     steps:
-      - uses: actions/checkout@v4
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
+      - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
-      - run: julia --color=yes --project=. -e 'if VERSION < v"1.9"; using Pkg; Pkg.add("Coverage"); using Coverage; Coveralls.submit(process_folder()); end'
-        working-directory: ${{ github.workspace }}
+      - uses: julia-actions/julia-uploadcoveralls@v1
+        if: matrix.version == 'lts' && matrix.os == 'ubuntu-latest'
         env:
           COVERALLS_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
+      - name: Purge camo images from README
+        if: matrix.version == 'lts' && matrix.os == 'ubuntu-latest'
+        run: |
+          curl -o README_temp.md "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md";
+          grep -Eo '<img src="[^"]+camo[^"]+"' README_temp.md | grep -Eo 'https[^"\\]+' | while read url; do curl -w "\n" -s -X PURGE $url; done
