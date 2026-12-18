@@ -37,11 +37,11 @@ jobs:
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
       - uses: julia-actions/julia-uploadcoveralls@v1
-        if: matrix.version == 'lts' && matrix.os == 'ubuntu-latest'
+        if: matrix.version == 'lts' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           COVERALLS_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
       - name: Purge camo images from README
-        if: matrix.version == 'lts' && matrix.os == 'ubuntu-latest'
+        if: matrix.version == 'lts'
         run: |
           curl -o README_temp.md "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md";
           grep -Eo '<img src="[^"]+camo[^"]+"' README_temp.md | grep -Eo 'https[^"\\]+' | while read url; do curl -w "\n" -s -X PURGE $url; done
